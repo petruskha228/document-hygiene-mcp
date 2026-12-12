@@ -2,46 +2,64 @@
 
 A privacy-conscious MCP server for technical DOCX inspection and transparent writing-quality checks.
 
-## Current prototype
+## Local desktop mode (recommended)
 
-- `audit_docx`: inspect DOCX package integrity, document properties, comments, external relationships, tracked changes, hidden-text flags, and selected invisible Unicode characters.
-- `clean_docx`: create a **new** DOCX copy with explicitly selected, limited cleanup operations. The source is never overwritten.
-- `analyze_text`: report objective text statistics and heuristic quality signals; it does not identify AI authorship.
-- `analyze_structure`: compare supplied required section names with headings/text.
-- `check_references`: flag potentially incomplete or inconsistent bibliography entries; it does not verify that sources exist.
+The local mode runs as an STDIO MCP process on the user's computer and is intended for ChatGPT Desktop or another MCP client that supports local STDIO servers.
+
+Available local tools:
+
+- `audit_docx_file(file_path)`: inspect DOCX package integrity, document properties, comments, external relationships, tracked changes, hidden-text flags and selected invisible Unicode characters.
+- `clean_docx_file(file_path, ...)`: create a separate cleaned copy next to the source file. The original is never overwritten; an existing output file is never replaced.
+- `analyze_docx_text(file_path)`: extract main-document text locally and report basic statistics and transparent heuristic writing-quality signals.
+
+The local process reads only the exact DOCX path supplied to a tool. It does not crawl folders, execute shell commands, or upload documents to this project. The process runs with the permissions of the signed-in desktop user, so users should only provide files they intend to inspect. Cleaning writes one new file beside the selected source.
+
+### ChatGPT Desktop setup
+
+1. Install the Document Hygiene MCP local package on the computer.
+2. In ChatGPT Desktop, open Settings and find the MCP servers section.
+3. Add a local STDIO server using the installed executable/command and save.
+4. Restart ChatGPT Desktop if requested, then check that the three local tools are available.
+
+The exact command and installer will be documented after Windows packaging and a clean-machine test. The current source can be run for development with:
+
+```bash
+python -m venv .venv
+# Activate the virtual environment, then:
+pip install -e .
+document-hygiene-mcp-local
+```
+
+## Prototype HTTP mode
+
+The repository also retains the original Streamable HTTP prototype:
+
+- `audit_docx(docx_base64)`
+- `clean_docx(docx_base64, ...)`
+- `analyze_text(text)`
+- `analyze_structure(text, required_sections)`
+- `check_references(references)`
+
+Run it with `document-hygiene-mcp`. The endpoint is exposed at `/mcp` on port `8000` by default. This mode is not needed for the local desktop workflow.
 
 ## Important limitations
 
 This service does **not** detect whether a text was written by AI, remove AI watermarks, bypass AI detectors, or guarantee an originality score. AI-text detectors are not reliable proof of authorship.
 
-The first version accepts DOCX files as Base64 strings. This is intentionally simple for testing, but can be inconvenient for large files and depends on the MCP client accepting large text arguments. A later iteration can add a short-lived upload/download flow once the target ChatGPT file-transfer interface is confirmed.
+DOCX inspection is a technical review, not a malware scan or a complete inspection of every Word feature. Text extraction in local mode currently focuses on the main document body and may omit headers, footers, footnotes and embedded objects.
 
 ## Privacy and safety
 
-- Documents are processed in memory; no document database or object storage is configured.
-- The server does not intentionally persist uploaded document contents.
-- Input size, ZIP entry count, total expanded size, and compression ratio are bounded.
-- Cleanup returns a separate Base64 document; it never overwrites the original.
-- Do not upload documents containing secrets or sensitive personal data until the deployment's privacy and retention behavior has been independently reviewed.
-
-## Run locally
-
-Requires Python 3.11+.
-
-```bash
-python -m venv .venv
-. .venv/bin/activate
-pip install -e .
-python -m document_hygiene_mcp
-```
-
-The Streamable HTTP MCP endpoint is exposed at `/mcp` on port `8000` by default.
-
-## Deploy
-
-The repository includes a Dockerfile suitable for Railway. Configure the service to build from this repository and expose the port provided by Railway through `PORT`.
+- Local mode processes document bytes on the user's computer and does not send them to a remote service.
+- No document database or object storage is configured.
+- Input size, ZIP entry count, total expanded size and compression ratio are bounded.
+- Cleanup creates a separate copy and never overwrites the original.
+- The MCP process has the current user's local file permissions. Only provide paths to files you intend to inspect.
+- Do not use this prototype with sensitive documents until its behavior has been tested on your own machine.
 
 ## Development
+
+Requires Python 3.11+.
 
 ```bash
 pip install -e ".[dev]"
