@@ -85,6 +85,18 @@ def _parse_xml(data: bytes):
     return ET.fromstring(data, parser=parser)
 
 
+def _register_namespaces(data: bytes) -> None:
+    try:
+        for _, pair in ET.iterparse(io.BytesIO(data), events=("start-ns",)):
+            prefix, uri = pair
+            try:
+                ET.register_namespace(prefix or "", uri)
+            except ValueError:
+                continue
+    except ET.ParseError:
+        return
+
+
 def _validate(raw: bytes):
     if not raw or len(raw) > MAX_INPUT_BYTES:
         raise ValueError("DOCX is empty or exceeds the 20 MiB input limit.")
@@ -220,6 +232,7 @@ def clean_docx_unicode_bytes(raw: bytes, selected_codepoints: Iterable[str]) -> 
             for info in archive.infolist():
                 data = archive.read(info.filename)
                 if info.filename.lower().endswith(XML_SUFFIXES):
+                    _register_namespaces(data)
                     root = _parse_xml(data)
                     changed = False
                     for element in root.iter():
