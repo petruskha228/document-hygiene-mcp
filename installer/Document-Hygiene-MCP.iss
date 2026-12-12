@@ -3,7 +3,7 @@
 [Setup]
 AppId={{8E7B8DA9-3B6C-4D4B-9B9D-3D9D0C2F6A51}
 AppName=Document Hygiene Assistant
-AppVersion=0.3.0
+AppVersion=0.4.0
 DefaultDirName={autopf}\Document Hygiene Assistant
 DefaultGroupName=Document Hygiene Assistant
 OutputBaseFilename=Document-Hygiene-MCP-Setup
