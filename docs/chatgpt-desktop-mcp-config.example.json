@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "document-hygiene": {
+      "command": "C:\\Program Files\\Document Hygiene MCP\\document-hygiene-mcp-local.exe",
+      "args": []
+    }
+  }
+}
