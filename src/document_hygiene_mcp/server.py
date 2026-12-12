@@ -208,6 +208,25 @@ def clean_docx(
                 if remove_document_properties and info.filename in remove_props:
                     continue
                 content = source.read(info.filename)
+                if remove_document_properties and info.filename == "_rels/.rels":
+                    try:
+                        root = ET.fromstring(content)
+                        for rel in list(root):
+                            target_name = rel.attrib.get("Target", "").lstrip("/")
+                            if target_name in remove_props:
+                                root.remove(rel)
+                        content = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+                    except ET.ParseError:
+                        raise DocumentError("Could not safely update package relationships while removing properties.")
+                if remove_document_properties and info.filename == "[Content_Types].xml":
+                    try:
+                        root = ET.fromstring(content)
+                        for override in list(root):
+                            if override.attrib.get("PartName", "").lstrip("/") in remove_props:
+                                root.remove(override)
+                        content = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+                    except ET.ParseError:
+                        raise DocumentError("Could not safely update content types while removing properties.")
                 if remove_selected_invisible_characters and info.filename.startswith("word/") and info.filename.endswith(".xml"):
                     try:
                         decoded = content.decode("utf-8")
@@ -218,6 +237,9 @@ def clean_docx(
                         pass
                 target.writestr(info, content)
     cleaned = output.getvalue()
+    # Validate the resulting package before returning it to the caller.
+    with _open_package(cleaned):
+        pass
     return {
         "filename": "cleaned-copy.docx",
         "docx_base64": base64.b64encode(cleaned).decode("ascii"),
@@ -229,7 +251,6 @@ def clean_docx(
         },
         "note": "A separate copy was created. Review it in Word before use; some metadata and formatting may be meaningful.",
     }
-
 
 @mcp.tool()
 def analyze_text(text: str) -> dict[str, Any]:
