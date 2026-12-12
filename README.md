@@ -14,6 +14,14 @@ Available local tools:
 
 The local process reads only the exact DOCX path supplied to a tool. It does not crawl folders, execute shell commands, or upload documents to this project. The process runs with the permissions of the signed-in desktop user, so users should only provide files they intend to inspect. Cleaning writes one new file beside the selected source.
 
+### Unicode scan and selective cleanup
+
+The Windows app can scan parseable DOCX XML/relationship parts for Unicode control and invisible formatting characters. The report lists each exact code point, Unicode name/category, occurrence count, DOCX part and context examples. It covers C0/C1 controls (excluding normal tab/newline/carriage-return whitespace), format controls including bidi marks and joiners, non-standard spaces, line separators, variation selectors, selected default-ignorable/filler points and Unicode tag characters.
+
+In the table, select only the exact code points to remove. The app creates a new `*_unicode_cleaned.docx` copy, preserves the original, and performs a second scan before reporting success. If any XML part cannot be parsed, cleanup is disabled rather than claiming a complete result. Review the risk/context shown for each finding: some characters are essential for languages, directionality, typography and emoji.
+
+This is a technical Unicode cleanup feature. It does not infer AI authorship, detect/remove statistical or model watermarks, or guarantee any detector outcome.
+
 ### Windows build and installation
 
 A preliminary Windows build script is included:
