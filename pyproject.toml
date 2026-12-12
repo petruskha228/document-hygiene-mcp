@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "document-hygiene-mcp"
-version = "0.3.0"
+version = "0.4.0"
 description = "Privacy-conscious local DOCX inspection and writing-quality MCP tools"
 readme = "README.md"
 requires-python = ">=3.11"
