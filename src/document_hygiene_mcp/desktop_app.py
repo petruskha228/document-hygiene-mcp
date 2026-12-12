@@ -24,7 +24,7 @@ def extract_main_text(raw: bytes) -> str:
                 value = "".join((node.text or "") for node in paragraph.iter() if node.tag.endswith("}t"))
                 if value.strip():
                     paragraphs.append(value)
-        return "\\n\\n".join(paragraphs) if paragraphs else _text(root)
+        return "\n\n".join(paragraphs) if paragraphs else _text(root)
 
 
 class DesktopApp:
