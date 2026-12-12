@@ -18,7 +18,13 @@ def extract_main_text(raw: bytes) -> str:
             root = ET.fromstring(package.read("word/document.xml"))
         except ET.ParseError as exc:
             raise DocumentError("Не удалось прочитать основной текст документа Word.") from exc
-        return _text(root)
+        paragraphs = []
+        for paragraph in root.iter():
+            if paragraph.tag.endswith("}p"):
+                value = "".join((node.text or "") for node in paragraph.iter() if node.tag.endswith("}t"))
+                if value.strip():
+                    paragraphs.append(value)
+        return "\\n\\n".join(paragraphs) if paragraphs else _text(root)
 
 
 class DesktopApp:
@@ -90,7 +96,7 @@ class DesktopApp:
                 "Инструкция: проанализируй только представленные данные. Не делай выводов об авторстве текста или вероятности использования ИИ.",
             ]
             if audit is not None:
-                sections += ["", "## Технический отчёт", "JSON:", json.dumps(audit, ensure_ascii=False, indent=2)]
+                sections += ["", "## Технический отчёт", "```json", json.dumps(audit, ensure_ascii=False, indent=2), "```"]
             if extracted is not None:
                 sections += ["", "## Извлечённый текст документа", extracted]
             self.payload = "\n".join(sections)
