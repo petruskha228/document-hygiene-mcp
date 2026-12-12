@@ -1,0 +1,57 @@
+name: Windows installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install project and build tools
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          pip install pyinstaller
+
+      - name: Run tests
+        shell: pwsh
+        run: pytest -q
+
+      - name: Build standalone MCP executable
+        shell: pwsh
+        run: |
+          pyinstaller --clean --noconfirm --onefile --name document-hygiene-mcp-local --paths src --collect-all mcp scripts/run_local.py
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          & $iscc installer\Document-Hygiene-MCP.iss
+          if (!(Test-Path installer\Output\Document-Hygiene-MCP-Setup.exe)) { throw "Installer output was not created." }
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Document-Hygiene-MCP-Windows-Installer
+          path: installer/Output/Document-Hygiene-MCP-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
