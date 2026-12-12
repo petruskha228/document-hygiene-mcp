@@ -14,21 +14,26 @@ Available local tools:
 
 The local process reads only the exact DOCX path supplied to a tool. It does not crawl folders, execute shell commands, or upload documents to this project. The process runs with the permissions of the signed-in desktop user, so users should only provide files they intend to inspect. Cleaning writes one new file beside the selected source.
 
+### Windows build and installation
+
+A preliminary Windows build script is included:
+
+```powershell
+scripts\build_windows.ps1
+```
+
+It creates `dist\document-hygiene-mcp-local.exe` using PyInstaller. The Inno Setup definition is in `installer\Document-Hygiene-MCP.iss`; compile it with Inno Setup 6 after the executable has been built to produce a Windows installer.
+
+**This packaging path has not yet been validated on a clean Windows computer.** It is a development build, not yet a signed production installer.
+
 ### ChatGPT Desktop setup
 
-1. Install the Document Hygiene MCP local package on the computer.
+1. Install the Windows package (once a tested installer release is available).
 2. In ChatGPT Desktop, open Settings and find the MCP servers section.
-3. Add a local STDIO server using the installed executable/command and save.
-4. Restart ChatGPT Desktop if requested, then check that the three local tools are available.
+3. Add a local STDIO server and set the command to the installed `document-hygiene-mcp-local.exe` path. Leave arguments empty.
+4. Save, restart ChatGPT Desktop if requested, then check that the three local tools are available.
 
-The exact command and installer will be documented after Windows packaging and a clean-machine test. The current source can be run for development with:
-
-```bash
-python -m venv .venv
-# Activate the virtual environment, then:
-pip install -e .
-document-hygiene-mcp-local
-```
+A sample configuration is in `docs/chatgpt-desktop-mcp-config.example.json`. The current development command, if running from a Python environment, is `document-hygiene-mcp-local`.
 
 ## Prototype HTTP mode
 
