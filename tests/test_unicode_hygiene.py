@@ -98,7 +98,7 @@ def test_cleanup_refuses_unknown_absent_or_unparseable_selection():
     )
     report = scan_docx_unicode_bytes(malformed)
     assert report["scan_complete_for_xml"] is False
-    with pytest.raises(ValueError, match="не прочитать"):
+    with pytest.raises(ValueError, match="удалось прочитать"):
         clean_docx_unicode_bytes(malformed, ["U+200B"])
 
 
